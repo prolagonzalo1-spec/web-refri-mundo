@@ -97,11 +97,10 @@
   var carrito = {};        // id -> cantidad
   var datos = { pago: '', campos: {}, tipoFactura: '', factura: {} };
 
-  // Los precios del Excel son sin IVA. Si el cliente pide factura (A o B) se suma el IVA al total.
-  var IVA = 0.21;
+  // Los precios YA incluyen el IVA. La factura (A o B) es opcional y no cambia el total.
   var TIPOS_FACTURA = [
-    { id: 'A', nombre: 'Factura A', detalle: 'Responsables Inscriptos · +21% IVA' },
-    { id: 'B', nombre: 'Factura B', detalle: 'Consumidor final o monotributo · +21% IVA' }
+    { id: 'A', nombre: 'Factura A', detalle: 'Responsables Inscriptos' },
+    { id: 'B', nombre: 'Factura B', detalle: 'Consumidor final o monotributo' }
   ];
   var CAMPOS_FACTURA = {
     A: [
@@ -187,37 +186,37 @@
   }
 
   // ---------- Datos ----------
-  function cargar() {
-    var pedir = function (url) {
-      return fetch(url, { cache: 'no-store' }).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
+  // Convierte el JSON (del Worker o del respaldo) en la lista de productos de la web
+  function procesar(json) {
+    return (json.productos || [])
+      .filter(function (p) {
+        return p && p.nombre && p.disponible !== false && Number(p.precio) > 0 &&
+          p.nombre.indexOf('+') === -1 && // los combos armados no van: cada cliente arma el suyo
+          !EXCLUIR.some(function (re) { return re.test(normalizar(p.nombre)); });
+      })
+      .map(function (p) {
+        var foto = fotoDe(p.nombre);
+        var web = nombreWeb(p.nombre);
+        return {
+          id: slug(p.nombre),
+          nombre: web.nombre,
+          detalle: web.detalle,
+          completo: web.completo,
+          precio: Math.round(Number(p.precio)), // igual que lo muestra el Excel (sin decimales)
+          cat: categoriaDe(p.nombre),
+          foto: foto.src || '',
+          nota: foto.nota || '',
+          stock: p.stock !== false // columna "Stock" del Excel: sin stock = se puede reservar
+        };
       });
-    };
-    var inicio = PRECIOS_URL ? pedir(PRECIOS_URL).catch(function () { return pedir(RESPALDO_URL); }) : pedir(RESPALDO_URL);
-    return inicio.then(function (json) {
-      productos = (json.productos || [])
-        .filter(function (p) {
-          return p && p.nombre && p.disponible !== false && Number(p.precio) > 0 &&
-            p.nombre.indexOf('+') === -1 && // los combos armados no van: cada cliente arma el suyo
-            !EXCLUIR.some(function (re) { return re.test(normalizar(p.nombre)); });
-        })
-        .map(function (p) {
-          var foto = fotoDe(p.nombre);
-          var web = nombreWeb(p.nombre);
-          return {
-            id: slug(p.nombre),
-            nombre: web.nombre,
-            detalle: web.detalle,
-            completo: web.completo,
-            precio: Math.round(Number(p.precio)), // igual que lo muestra el Excel (sin decimales)
-            cat: categoriaDe(p.nombre),
-            foto: foto.src || '',
-            nota: foto.nota || '',
-            stock: p.stock !== false // columna "Stock" del Excel: sin stock = se puede reservar
-          };
-        });
-    });
+  }
+  // fetch con tiempo límite: si el Worker tarda (primera carga del Excel), no deja a nadie esperando
+  function pedir(url, ms) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var reloj = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || 8000) : 0;
+    return fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) { clearTimeout(reloj); return j; }, function (e) { clearTimeout(reloj); throw e; });
   }
 
   function armarPasos() {
@@ -251,11 +250,8 @@
   function total() {
     return lineasCompra().reduce(function (s, l) { return s + l.subtotal; }, 0);
   }
-  function iva() {
-    return datos.tipoFactura ? Math.round(total() * IVA) : 0;
-  }
   function totalFinal() {
-    return total() + iva();
+    return total();
   }
   function cantidadTotal() {
     return lineas().reduce(function (s, l) { return s + l.cant; }, 0);
@@ -357,7 +353,7 @@
       html = '<div class="step-head"><p class="step-head__num">Paso ' + (pasoActual + 1) + ' de ' + pasos.length + '</p>' +
         '<h2>' + esc(paso.nombre) + '</h2>' +
         '<p class="step-head__hint">Sumá los que quieras con el botón +, o pasá a la siguiente categoría. ' +
-        '<strong class="iva-tag">Precios sin IVA.</strong></p></div>' +
+        '<strong class="iva-tag">El precio ya incluye el IVA.</strong></p></div>' +
         '<div class="pgrid">' + lista.map(tarjeta).join('') + '</div>' + navegacion();
     }
     $('comboMain').innerHTML = html;
@@ -382,7 +378,7 @@
       ? (compra.length
           ? '<ul class="review">' + compra.map(item).join('') + '</ul>' +
             '<div class="review__total"><span>Productos</span><strong>' + precio(total()) + '</strong></div>' +
-            '<p class="review__iva">Precios sin IVA. Si necesitás factura (A o B), elegila más abajo y te sumamos el IVA.</p>'
+            '<p class="review__iva">El precio ya incluye el IVA. Si necesitás factura A o B, seleccioná la opción más abajo.</p>'
           : '') +
         (reservas.length
           ? '<div class="reservas"><h4 class="reservas__titulo">Reservas (sin stock)</h4>' +
@@ -397,7 +393,7 @@
     }).join('');
 
     var tipo = datos.tipoFactura;
-    var factura = '<p class="form-note factura-ayuda">Si no necesitás factura, dejalo sin marcar.</p>' +
+    var factura = '<p class="form-note factura-ayuda">Si no necesitás factura, dejá las opciones sin seleccionar.</p>' +
       '<div class="pays pays--factura">' + TIPOS_FACTURA.map(function (f) {
         return '<label class="pay"><input type="radio" name="tipoFactura" id="tf-' + f.id + '" value="' + f.id + '"' +
           (tipo === f.id ? ' checked' : '') + '><span><strong>' + esc(f.nombre) + '</strong><small>' + esc(f.detalle) + '</small></span></label>';
@@ -421,11 +417,10 @@
     var resumenFinal = '<div class="final-block resumen-final"><h3>Resumen de tu compra</h3>' +
       '<div class="resumen-final__grupo">' +
         '<div class="review__line"><span>Productos</span><span>' + precio(total()) + '</span></div>' +
-        (tipo ? '<div class="review__line"><span>IVA 21% (Factura ' + tipo + ')</span><span>' + precio(iva()) + '</span></div>' : '') +
         '<div class="review__line"><span>Envío a todo el país</span><span class="gratis">Gratis</span></div>' +
       '</div>' +
-      '<div class="review__total"><span>' + (tipo ? 'Total con IVA' : 'Total') + '</span><strong>' + precio(totalFinal()) + '</strong></div>' +
-      (tipo ? '' : '<p class="review__iva">Precios sin IVA.</p>') +
+      '<div class="review__total"><span>Total</span><strong>' + precio(totalFinal()) + '</strong></div>' +
+      '<p class="review__iva">El precio ya incluye el IVA.</p>' +
       (reservas.length ? '<p class="review__iva">+ ' + reservas.length + (reservas.length === 1 ? ' producto reservado' : ' productos reservados') +
         ' (sin stock): no se cobra ahora.</p>' : '') +
       '</div>';
@@ -473,9 +468,9 @@
     }).join('');
     $('cartEmpty').hidden = ls.length > 0;
     $('cartTotal').textContent = precio(totalFinal());
-    $('cartTotalLabel').textContent = datos.tipoFactura ? 'Total con IVA' : 'Total sin IVA';
+    $('cartTotalLabel').textContent = 'Total';
     var n = cantidadTotal();
-    $('cartBarCount').textContent = n + (n === 1 ? ' producto' : ' productos') + (datos.tipoFactura ? ' · con IVA' : ' · sin IVA');
+    $('cartBarCount').textContent = n + (n === 1 ? ' producto' : ' productos');
     $('cartBarTotal').textContent = precio(totalFinal());
     document.body.classList.toggle('has-items', n > 0);
   }
@@ -594,9 +589,8 @@
     }
     t.push('');
     t.push('Productos: ' + precio(total()));
-    if (datos.tipoFactura) t.push('IVA 21%: ' + precio(iva()));
     t.push('Envío: gratis');
-    t.push('*Total' + (datos.tipoFactura ? ' con IVA' : '') + ': ' + precio(totalFinal()) + '*' + (datos.tipoFactura ? '' : ' (sin IVA)'));
+    t.push('*Total: ' + precio(totalFinal()) + '* (IVA incluido)');
     t.push('*Forma de pago:* ' + datos.pago);
     if (datos.tipoFactura) {
       t.push('');
@@ -654,15 +648,43 @@
     if (i >= 0) irA(i);
   });
 
-  cargar().then(function () {
+  // Dibuja el combo con la lista actual de productos, manteniendo el carrito y el paso
+  function construir(primeraVez) {
     armarPasos();
-    var inicial = pasoDelEnlace();
-    if (inicial >= 0) pasoActual = inicial;
+    if (primeraVez) {
+      var inicial = pasoDelEnlace();
+      if (inicial >= 0) pasoActual = inicial;
+    }
+    if (pasoActual > pasos.length - 1) pasoActual = pasos.length - 1;
     renderNav();
-    renderPaso();
+    // Si se está actualizando en vivo y la persona está escribiendo en el formulario, no se redibuja ese paso
+    var escribiendo = document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+    if (primeraVez || !escribiendo) renderPaso();
     renderCarrito();
-  }).catch(function () {
+  }
+  function mostrarError() {
     $('comboMain').innerHTML = '<div class="combo-loading">No pudimos cargar los productos. ' +
       '<a href="https://wa.me/' + WHATSAPP + '" target="_blank" rel="noopener">Escribinos por WhatsApp</a> y te ayudamos.</div>';
+  }
+  // Apenas llegan los precios en vivo del Worker, se actualizan sin que la persona espere
+  function actualizarEnVivo() {
+    if (!PRECIOS_URL) return;
+    pedir(PRECIOS_URL, 12000).then(function (json) {
+      var nuevos = procesar(json);
+      if (nuevos.length) { productos = nuevos; construir(false); }
+    }).catch(function () {}); // si falla, se quedan los precios de respaldo
+  }
+
+  // 1) Mostrar el combo YA con los precios de respaldo (vienen con la página, instantáneos)
+  // 2) En paralelo, pedir los precios en vivo y actualizarlos cuando lleguen
+  pedir(RESPALDO_URL, 8000).then(function (json) {
+    productos = procesar(json);
+    construir(true);
+    actualizarEnVivo();
+  }).catch(function () {
+    // Si ni el respaldo cargó, se intenta directo el Worker; si tampoco, mensaje de ayuda
+    if (PRECIOS_URL) {
+      pedir(PRECIOS_URL, 12000).then(function (json) { productos = procesar(json); construir(true); }).catch(mostrarError);
+    } else { mostrarError(); }
   });
 })();
