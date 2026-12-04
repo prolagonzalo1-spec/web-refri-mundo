@@ -378,7 +378,7 @@
       ? (compra.length
           ? '<ul class="review">' + compra.map(item).join('') + '</ul>' +
             '<div class="review__total"><span>Productos</span><strong>' + precio(total()) + '</strong></div>' +
-            '<p class="review__iva">El precio ya incluye el IVA. Si necesitás factura A o B, elegila más abajo.</p>'
+            '<p class="review__iva">El precio ya incluye el IVA. Si necesitás factura A o B, seleccioná la opción más abajo.</p>'
           : '') +
         (reservas.length
           ? '<div class="reservas"><h4 class="reservas__titulo">Reservas (sin stock)</h4>' +
@@ -393,7 +393,7 @@
     }).join('');
 
     var tipo = datos.tipoFactura;
-    var factura = '<p class="form-note factura-ayuda">Si no necesitás factura, dejalo sin marcar.</p>' +
+    var factura = '<p class="form-note factura-ayuda">Si no necesitás factura, dejá las opciones sin seleccionar.</p>' +
       '<div class="pays pays--factura">' + TIPOS_FACTURA.map(function (f) {
         return '<label class="pay"><input type="radio" name="tipoFactura" id="tf-' + f.id + '" value="' + f.id + '"' +
           (tipo === f.id ? ' checked' : '') + '><span><strong>' + esc(f.nombre) + '</strong><small>' + esc(f.detalle) + '</small></span></label>';

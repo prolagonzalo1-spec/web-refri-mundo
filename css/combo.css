@@ -398,7 +398,7 @@ body:not(.has-items) .cart__cta { opacity: .55; }
   font-size: .95rem;
 }
 .review__line + .review__total { margin-top: 4px; border-top: 1px solid var(--line); }
-.review__iva { margin: 8px 0 0; font-size: .85rem; color: var(--muted); text-align: right; }
+.review__iva { margin: 8px 0 0; font-size: .85rem; color: var(--muted); text-align: left; }
 .iva-tag { color: var(--navy); font-weight: 600; }
 
 /* Facturación: sin factura / Factura A / Factura B */
