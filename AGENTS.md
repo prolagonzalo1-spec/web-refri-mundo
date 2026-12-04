@@ -57,7 +57,7 @@ productos (`#productos`), envíos (`#envios`), postventa (`#postventa`), contact
   - Los **nombres** que se muestran se definen en `NOMBRES` (el Excel no se toca). La categoría se
     deduce del nombre (`REGLAS_CATEGORIA`) y la foto por palabras del nombre (`FOTOS`).
   - **Pagos**: Transferencia bancaria, Mercado Pago, Tarjeta (sin efectivo).
-  - Precios **sin IVA**; con Factura A o B se suma 21%. **Envío gratis** a todo el país.
+  - Precios **con IVA incluido** (ya vienen con el 21%). La **factura A/B es opcional y NO cambia el total** (no sumar IVA). **Envío gratis** a todo el país.
   - **Sin stock** (`stock: false`): franja "SIN STOCK" + botón "Reservar la tuya"; la reserva
     no suma al total.
   - Finaliza abriendo WhatsApp con el pedido armado.

@@ -97,11 +97,10 @@
   var carrito = {};        // id -> cantidad
   var datos = { pago: '', campos: {}, tipoFactura: '', factura: {} };
 
-  // Los precios del Excel son sin IVA. Si el cliente pide factura (A o B) se suma el IVA al total.
-  var IVA = 0.21;
+  // Los precios YA incluyen el IVA. La factura (A o B) es opcional y no cambia el total.
   var TIPOS_FACTURA = [
-    { id: 'A', nombre: 'Factura A', detalle: 'Responsables Inscriptos · +21% IVA' },
-    { id: 'B', nombre: 'Factura B', detalle: 'Consumidor final o monotributo · +21% IVA' }
+    { id: 'A', nombre: 'Factura A', detalle: 'Responsables Inscriptos' },
+    { id: 'B', nombre: 'Factura B', detalle: 'Consumidor final o monotributo' }
   ];
   var CAMPOS_FACTURA = {
     A: [
@@ -251,11 +250,8 @@
   function total() {
     return lineasCompra().reduce(function (s, l) { return s + l.subtotal; }, 0);
   }
-  function iva() {
-    return datos.tipoFactura ? Math.round(total() * IVA) : 0;
-  }
   function totalFinal() {
-    return total() + iva();
+    return total();
   }
   function cantidadTotal() {
     return lineas().reduce(function (s, l) { return s + l.cant; }, 0);
@@ -357,7 +353,7 @@
       html = '<div class="step-head"><p class="step-head__num">Paso ' + (pasoActual + 1) + ' de ' + pasos.length + '</p>' +
         '<h2>' + esc(paso.nombre) + '</h2>' +
         '<p class="step-head__hint">Sumá los que quieras con el botón +, o pasá a la siguiente categoría. ' +
-        '<strong class="iva-tag">Precios sin IVA.</strong></p></div>' +
+        '<strong class="iva-tag">El precio ya incluye el IVA.</strong></p></div>' +
         '<div class="pgrid">' + lista.map(tarjeta).join('') + '</div>' + navegacion();
     }
     $('comboMain').innerHTML = html;
@@ -382,7 +378,7 @@
       ? (compra.length
           ? '<ul class="review">' + compra.map(item).join('') + '</ul>' +
             '<div class="review__total"><span>Productos</span><strong>' + precio(total()) + '</strong></div>' +
-            '<p class="review__iva">Precios sin IVA. Si necesitás factura (A o B), elegila más abajo y te sumamos el IVA.</p>'
+            '<p class="review__iva">El precio ya incluye el IVA. Si necesitás factura A o B, elegila más abajo.</p>'
           : '') +
         (reservas.length
           ? '<div class="reservas"><h4 class="reservas__titulo">Reservas (sin stock)</h4>' +
@@ -421,11 +417,10 @@
     var resumenFinal = '<div class="final-block resumen-final"><h3>Resumen de tu compra</h3>' +
       '<div class="resumen-final__grupo">' +
         '<div class="review__line"><span>Productos</span><span>' + precio(total()) + '</span></div>' +
-        (tipo ? '<div class="review__line"><span>IVA 21% (Factura ' + tipo + ')</span><span>' + precio(iva()) + '</span></div>' : '') +
         '<div class="review__line"><span>Envío a todo el país</span><span class="gratis">Gratis</span></div>' +
       '</div>' +
-      '<div class="review__total"><span>' + (tipo ? 'Total con IVA' : 'Total') + '</span><strong>' + precio(totalFinal()) + '</strong></div>' +
-      (tipo ? '' : '<p class="review__iva">Precios sin IVA.</p>') +
+      '<div class="review__total"><span>Total</span><strong>' + precio(totalFinal()) + '</strong></div>' +
+      '<p class="review__iva">El precio ya incluye el IVA.</p>' +
       (reservas.length ? '<p class="review__iva">+ ' + reservas.length + (reservas.length === 1 ? ' producto reservado' : ' productos reservados') +
         ' (sin stock): no se cobra ahora.</p>' : '') +
       '</div>';
@@ -473,9 +468,9 @@
     }).join('');
     $('cartEmpty').hidden = ls.length > 0;
     $('cartTotal').textContent = precio(totalFinal());
-    $('cartTotalLabel').textContent = datos.tipoFactura ? 'Total con IVA' : 'Total sin IVA';
+    $('cartTotalLabel').textContent = 'Total';
     var n = cantidadTotal();
-    $('cartBarCount').textContent = n + (n === 1 ? ' producto' : ' productos') + (datos.tipoFactura ? ' · con IVA' : ' · sin IVA');
+    $('cartBarCount').textContent = n + (n === 1 ? ' producto' : ' productos');
     $('cartBarTotal').textContent = precio(totalFinal());
     document.body.classList.toggle('has-items', n > 0);
   }
@@ -594,9 +589,8 @@
     }
     t.push('');
     t.push('Productos: ' + precio(total()));
-    if (datos.tipoFactura) t.push('IVA 21%: ' + precio(iva()));
     t.push('Envío: gratis');
-    t.push('*Total' + (datos.tipoFactura ? ' con IVA' : '') + ': ' + precio(totalFinal()) + '*' + (datos.tipoFactura ? '' : ' (sin IVA)'));
+    t.push('*Total: ' + precio(totalFinal()) + '* (IVA incluido)');
     t.push('*Forma de pago:* ' + datos.pago);
     if (datos.tipoFactura) {
       t.push('');
