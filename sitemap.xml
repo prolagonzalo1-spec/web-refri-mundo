@@ -2,10 +2,26 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://refrimundo.com.ar/</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://refrimundo.com.ar/combo.html</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://refrimundo.com.ar/dosivac.html</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://refrimundo.com.ar/bombas-de-vacio.html</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://refrimundo.com.ar/vacuometros-digitales.html</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://refrimundo.com.ar/manifolds.html</loc>
+    <lastmod>2026-12-10</lastmod>
   </url>
 </urlset>

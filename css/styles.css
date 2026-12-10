@@ -689,3 +689,137 @@ a.product:hover .product__cta { text-decoration: underline; text-underline-offse
   .section { padding: 64px 0; }
   .wa-float { right: 16px; bottom: 16px; width: 56px; height: 56px; }
 }
+
+/* ===================== Páginas de producto (SEO) ===================== */
+/* Tarjetas de producto con dos enlaces (home) */
+.product .product__body { display: flex; flex-direction: column; flex: 1; }
+.product:hover .product__img img { transform: scale(1.04); }
+.product__links { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 16px; }
+.product__links .product__cta { margin-top: 0; }
+.product__cta:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Migas de pan */
+.crumbs { font-size: .85rem; color: var(--muted); padding-top: 16px; }
+.crumbs a { color: var(--royal); font-weight: 600; }
+.crumbs a:hover { text-decoration: underline; }
+
+/* Columna de lectura */
+.seo { padding: 14px 0 72px; }
+.seo__col { max-width: 760px; }
+.seo h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 10px 0 14px; }
+.seo__lead { font-size: 1.15rem; color: var(--muted); margin: 0; }
+.seo h2 { font-size: 1.4rem; margin: 1.8em 0 .5em; }
+.seo p, .seo li { color: var(--ink); font-size: 1.02rem; line-height: 1.75; }
+.seo ul { padding-left: 1.2em; margin: .4em 0 1em; }
+.seo li { margin-bottom: .4em; }
+.seo strong { color: var(--navy); }
+.seo p a, .seo li a { color: var(--royal); font-weight: 600; }
+.seo p a:hover, .seo li a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Bloque de CTAs */
+.seo-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 8px; }
+.btn--royal { background: var(--royal); color: var(--white); box-shadow: 0 8px 20px rgba(29, 79, 191, .22); }
+.btn--royal:hover { background: var(--royal-600); }
+
+/* Tarjetas de enlace interno (hub Dosivac) */
+.seo-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0; }
+.seo-link { display: block; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s; }
+.seo-link:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.seo-link h3 { margin: 0 0 6px; color: var(--navy); font-size: 1.05rem; }
+.seo-link p { margin: 0; color: var(--muted); font-size: .92rem; }
+
+/* FAQ */
+.faq { margin-top: 32px; }
+.faq__item { border-top: 1px solid var(--line); padding: 18px 0; }
+.faq__item:last-child { border-bottom: 1px solid var(--line); }
+.faq__item h3 { margin: 0 0 6px; font-size: 1.1rem; color: var(--navy); }
+.faq__item p { margin: 0; color: var(--muted); }
+
+/* Hero de las páginas de producto (con foto) */
+.hero--sub .hero__inner { padding-top: 50px; padding-bottom: 50px; }
+.hero--sub h1 { font-size: clamp(1.75rem, 3.4vw, 2.4rem); line-height: 1.14; margin: 6px 0 14px; }
+.hero--sub .hero__media img { aspect-ratio: 5 / 4; object-fit: cover; width: 100%; }
+.crumbs--light { padding: 0 0 12px; color: #a9bde4; }
+.crumbs--light a { color: #d4e2ff; font-weight: 600; }
+.crumbs--light a:hover { text-decoration: underline; }
+
+/* Iconos de color en las tarjetas del hub */
+.seo-link__icon { display: block; width: 40px; height: 40px; color: var(--royal); margin-bottom: 12px; }
+.seo-link:hover { border-color: var(--royal); }
+
+/* Banda de cierre con color de marca */
+.seo-band { background: linear-gradient(160deg, var(--royal) 0%, var(--navy) 100%); border-radius: var(--radius); padding: 34px 38px; color: var(--white); margin: 44px 0 0; box-shadow: var(--shadow-lg); }
+.seo-band h2 { color: var(--white); margin: 0 0 8px; }
+.seo-band p { color: #dbe6fb; margin: 0 0 18px; font-size: 1.02rem; }
+.seo-band .seo-cta { margin: 0; }
+
+/* ---- Pulido profesional de las páginas de producto ---- */
+/* Hero: más aire y tipografía más grande */
+.hero--sub .hero__inner { padding-top: 64px; padding-bottom: 64px; gap: 60px; align-items: center; }
+.hero--sub h1 { font-size: clamp(2rem, 4.2vw, 2.9rem); line-height: 1.08; letter-spacing: -0.01em; margin: 10px 0 16px; }
+.hero--sub .hero__lead { font-size: 1.15rem; max-width: 36em; }
+.hero--sub .hero__actions { margin-top: 30px; }
+
+/* Foto del hero: marco premium con resplandor de marca detrás */
+.hero--sub .hero__media { position: relative; }
+.hero--sub .hero__media::after {
+  content: ""; position: absolute; inset: -16% -12% -12% -12%;
+  background: radial-gradient(58% 58% at 55% 42%, rgba(63, 120, 234, .55), transparent 72%);
+  filter: blur(28px); z-index: 0; pointer-events: none;
+}
+.hero--sub .hero__media img {
+  position: relative; z-index: 1; border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 34px 60px rgba(4, 14, 38, .45);
+}
+
+/* Producto recortado "flotando" sobre el escenario de marca */
+.hero--sub .hero__media { min-width: 0; }
+.hero--sub .pfloat { position: relative; display: flex; align-items: center; justify-content: center; min-height: 440px; min-width: 0; }
+.hero--sub .pfloat::before {
+  content: ""; position: absolute; z-index: 0; bottom: 6%; left: 22%; width: 56%; height: 30px;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, .5), transparent 72%); filter: blur(9px);
+}
+.hero--sub .pfloat img {
+  position: relative; z-index: 1; width: auto; max-width: 92%; max-height: 460px;
+  border: 0; border-radius: 0; box-shadow: none; aspect-ratio: auto; object-fit: contain;
+  filter: drop-shadow(0 26px 34px rgba(0, 0, 0, .42));
+  animation: pfloat-bob 6s ease-in-out infinite;
+}
+@keyframes pfloat-bob { 0%, 100% { transform: translateY(-7px); } 50% { transform: translateY(7px); } }
+@media (max-width: 900px) {
+  .hero--sub .pfloat { min-height: 320px; }
+  .hero--sub .pfloat img { max-height: 340px; }
+}
+@media (prefers-reduced-motion: reduce) { .hero--sub .pfloat img { animation: none; } }
+
+/* Entrada del hero al cargar la página */
+@keyframes seo-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.hero--sub .hero__text > * { animation: seo-rise .6s cubic-bezier(.22,.61,.36,1) both; }
+.hero--sub .hero__text > *:nth-child(2) { animation-delay: .05s; }
+.hero--sub .hero__text > *:nth-child(3) { animation-delay: .1s; }
+.hero--sub .hero__text > *:nth-child(4) { animation-delay: .16s; }
+.hero--sub .hero__text > *:nth-child(5) { animation-delay: .22s; }
+.hero--sub .hero__media { animation: seo-rise .75s cubic-bezier(.22,.61,.36,1) .12s both; }
+
+/* Momento tipográfico: una frase grande por página, sobre banda hielo */
+.statement { background: var(--ice); }
+.statement .container { padding-top: 74px; padding-bottom: 74px; }
+.statement p { margin: 0; max-width: 24ch; font-family: var(--font-head); font-weight: 800;
+  font-size: clamp(1.65rem, 3.6vw, 2.7rem); line-height: 1.16; letter-spacing: -0.01em; color: var(--navy); }
+.statement strong { color: var(--royal); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero--sub .hero__text > *, .hero--sub .hero__media { animation: none; }
+}
+@media (max-width: 900px) {
+  .hero--sub .hero__inner { gap: 34px; padding-top: 46px; padding-bottom: 46px; }
+  .statement .container { padding-top: 52px; padding-bottom: 52px; }
+}
+
+@media (max-width: 720px) {
+  .seo-links { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .seo-band { padding: 26px 22px; }
+}
