@@ -40,6 +40,8 @@
   var NOMBRES = [
     { test: /\b(?:dvr|dvp)\s*(\d)a\b/, nombre: 'Bomba de vacío DVR $1A' },
     { test: /supervac\s*vp\s*(\d)/, nombre: 'Bomba de vacío Supervac VP$1' },
+    { test: /manifold(?=.*pinza)(?=.*sin ap)/, nombre: 'Manifold digital Dosivac con pinzas de temperatura',
+      detalle: 'Sin aplicación', aviso: true },
     { test: /manifold.*(bluetooth|pinza)/, nombre: 'Manifold digital Dosivac con aplicación',
       detalle: 'Con pinzas de temperatura' },
     { test: /manifold digital.*sin app/, nombre: 'Manifold digital Dosivac' },
@@ -151,11 +153,11 @@
   function nombreWeb(nombre) {
     var n = normalizar(nombre);
     var limpio = String(nombre).replace(/\s+/g, ' ').trim();
-    var r = { nombre: limpio, detalle: '' };
+    var r = { nombre: limpio, detalle: '', aviso: false };
     for (var i = 0; i < NOMBRES.length; i++) {
       var m = n.match(NOMBRES[i].test);
       if (m) {
-        r = { nombre: NOMBRES[i].nombre.replace('$1', m[1] || ''), detalle: NOMBRES[i].detalle || '' };
+        r = { nombre: NOMBRES[i].nombre.replace('$1', m[1] || ''), detalle: NOMBRES[i].detalle || '', aviso: !!NOMBRES[i].aviso };
         break;
       }
     }
@@ -201,6 +203,7 @@
           id: slug(p.nombre),
           nombre: web.nombre,
           detalle: web.detalle,
+          aviso: web.aviso,
           completo: web.completo,
           precio: Math.round(Number(p.precio)), // igual que lo muestra el Excel (sin decimales)
           cat: categoriaDe(p.nombre),
@@ -324,7 +327,7 @@
       '<div class="pcard__img">' + foto + (p.stock ? '' : '<span class="sin-stock" aria-label="Sin stock">Sin stock</span>') + '</div>' +
       '<div class="pcard__body">' +
         '<h3 class="pcard__name">' + esc(p.nombre) + '</h3>' +
-        (p.detalle ? '<p class="pcard__detail">' + esc(p.detalle) + '</p>' : '') +
+        (p.detalle ? '<p class="pcard__detail' + (p.aviso ? ' pcard__detail--aviso' : '') + '">' + esc(p.detalle) + '</p>' : '') +
         (p.nota ? '<p class="pcard__note">' + esc(p.nota) + '</p>' : '') +
         '<p class="pcard__price">' + precio(p.precio) + '</p>' +
         (p.stock ? '' : '<p class="pcard__aviso">Sin stock por ahora. Reservala y sos de los primeros cuando ingrese.</p>') +
